@@ -1,0 +1,19 @@
+EcoMundo - ícones do aplicativo
+
+1. Copie todas as pastas mipmap-* para:
+   app/src/main/res/
+
+2. No arquivo app/src/main/AndroidManifest.xml, dentro de <application>,
+   use:
+   android:icon="@mipmap/ic_launcher"
+   android:roundIcon="@mipmap/ic_launcher_round"
+
+3. Não duplique atributos se eles já existirem: substitua os valores atuais.
+
+4. Gere novamente o APK pelo GitHub Actions.
+
+Observação: este pacote fornece ícones PNG em diferentes densidades,
+compatíveis com a referência mipmap do Android. Se o projeto usar ícones
+adaptativos em mipmap-anydpi-v26, confira/remova as referências antigas
+ou substitua também os respectivos XMLs para evitar que continuem
+sobrepondo os PNGs.

@@ -1,47 +1,43 @@
-name: Gerar APK do EcoMundo
+
+name: Gerar APK Android
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'EcoMundo_Android_Projeto.zip'
-      - '.github/workflows/android-apk.yml'
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
-  build:
+  construir:
+    name: Compilar aplicativo
     runs-on: ubuntu-latest
+
     steps:
-      - name: Baixar arquivos do repositório
+      - name: Baixar código do projeto
         uses: actions/checkout@v4
 
-      - name: Preparar Java
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
-      - name: Preparar Android SDK
+      - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Instalar plataforma Android
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Preparar Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '8.9'
-
-      - name: Extrair projeto
+      - name: Instalar ferramentas do Android
         run: |
-          unzip -q EcoMundo_Android_Projeto.zip -d projeto
-          test -f projeto/EcoMundo/app/build.gradle.kts
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
 
-      - name: Compilar APK de teste
-        run: gradle -p projeto/EcoMundo assembleDebug
+      - name: Dar permissão ao Gradle
+        run: chmod +x gradlew
 
-      - name: Disponibilizar APK para download
+      - name: Compilar APK
+        run: ./gradlew assembleDebug
+
+      - name: Salvar APK gerado
         uses: actions/upload-artifact@v4
         with:
-          name: EcoMundo-APK
-          path: projeto/EcoMundo/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: aplicativo-android
+          path: app/build/outputs/apk/debug/app-debug.apk

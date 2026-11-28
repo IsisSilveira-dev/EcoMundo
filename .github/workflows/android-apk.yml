@@ -16,52 +16,47 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configurar Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Localizar Android SDK
-        shell: bash
+      - name: Configurar Android SDK
         run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" \
-            -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERRO: sdkmanager não encontrado."
-            exit 1
-          fi
-
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-
-          echo "Android SDK encontrado!"
-          echo "$SDKMANAGER"
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
 
       - name: Aceitar licenças Android
-        run: yes | sdkmanager --licenses || true
+        run: |
+          yes | /usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager --licenses || true
 
       - name: Instalar pacotes Android
         run: |
-          sdkmanager --install "platform-tools"
-          sdkmanager --install "platforms;android-35"
-          sdkmanager --install "build-tools;35.0.0"
+          SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager"
+          "$SDKMANAGER" --install "platform-tools"
+          "$SDKMANAGER" --install "platforms;android-35"
+          "$SDKMANAGER" --install "build-tools;35.0.0"
 
-      - name: Verificar estrutura do projeto
+      - name: Instalar Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Verificar arquivos do projeto
         run: |
-          echo "PASTA PRINCIPAL:"
-          pwd
+          echo "Verificando projeto EcoMundo..."
           ls -la
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -d app
 
-          echo "PROCURANDO GRADLE:"
-          find . -maxdepth 6 -type f \
-            \( -name gradlew -o -name settings.gradle \
-            -o -name settings.gradle.kts \) -print
+      - name: Compilar aplicativo APK
+        run: gradle assembleDebug
 
-      # A compilação será adicionada após identificar
-      # a localização correta do Gradle.
-      
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EcoMundo-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          

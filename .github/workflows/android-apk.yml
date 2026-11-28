@@ -51,8 +51,16 @@ jobs:
           sdkmanager --install "platforms;android-35"
           sdkmanager --install "build-tools;35.0.0"
 
-      - name: Preparar Gradle
-        run: chmod +x gradlew
+      - name: Verificar estrutura do projeto
+        run: |
+    echo "PASTA PRINCIPAL:"
+    pwd
+    ls -la
+
+    echo "PROCURANDO GRADLE:"
+    find . -maxdepth 6 -type f \
+      \( -name gradlew -o -name settings.gradle \
+      -o -name settings.gradle.kts \) -print
 
       - name: Compilar aplicativo APK
         run: ./gradlew assembleDebug
